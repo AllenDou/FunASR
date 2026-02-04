@@ -114,7 +114,7 @@ def load_audio_text_image_video(
                     with io.BytesIO(data) as bytes_:
                         # NOTE resample to model SR here for efficiency. This is also a
                         # pre-requisite for chunking, as it assumes Whisper SR.
-                        data_or_path_or_list, sr = librosa.load(bytes_, sr=16000)
+                        data_or_path_or_list, sr = librosa.load(bytes_, sr=fs)
         elif data_type == "text" and tokenizer is not None:
             with open(data_or_path_or_list, "r") as f:
                 data_or_path_or_list = tokenizer.encode(f.read().strip())
