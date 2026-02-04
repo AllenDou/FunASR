@@ -90,6 +90,7 @@ def load_audio_text_image_video(
         if data_type is None or data_type == "sound":
             if hasattr(data_or_path_or_list, "read") and hasattr(data_or_path_or_list, "seek"):
                 data_or_path_or_list.seek(0)
+            import pdb; pdb.set_trace()
             # if use_ffmpeg:
             #     data_or_path_or_list = _load_audio_ffmpeg(data_or_path_or_list, sr=fs)
             #     data_or_path_or_list = torch.from_numpy(data_or_path_or_list).squeeze()  # [n_samples,]
@@ -102,10 +103,18 @@ def load_audio_text_image_video(
                 if kwargs.get("reduce_channels", True):
                     data_or_path_or_list = data_or_path_or_list.mean(0)
             except:
-                data_or_path_or_list = _load_audio_ffmpeg(data_or_path_or_list, sr=fs)
-                data_or_path_or_list = torch.from_numpy(
-                    data_or_path_or_list
-                ).squeeze()  # [n_samples,]
+                #data_or_path_or_list = _load_audio_ffmpeg(data_or_path_or_list, sr=fs)
+                #data_or_path_or_list = torch.from_numpy(
+                #    data_or_path_or_list
+                #).squeeze()  # [n_samples,]
+                import io
+                with open(data_or_path_or_list, "rb") as f:
+                    data = f.read()
+                    #bio = io.BytesIO(data)
+                    with io.BytesIO(data) as bytes_:
+                        # NOTE resample to model SR here for efficiency. This is also a
+                        # pre-requisite for chunking, as it assumes Whisper SR.
+                        data_or_path_or_list, sr = librosa.load(bytes_, sr=16000)
         elif data_type == "text" and tokenizer is not None:
             with open(data_or_path_or_list, "r") as f:
                 data_or_path_or_list = tokenizer.encode(f.read().strip())
