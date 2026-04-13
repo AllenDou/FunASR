@@ -10,9 +10,10 @@ model = AutoModel(
 )
 wav_path = "/root/mary_had_lamb.ogg"
 #wav_path = "/root/winning_call.ogg"
+wav_path = "/root/winning_call.wav"
 for i in range(1):
     time_start = time.time()
-    res = model.generate(input=[wav_path], cache={}, batch_size_s=0)
+    res = model.generate(input=[wav_path], cache={}, batch_size_s=0, hotwords=['魔搭', 'hello'])
     time_end = time.time()
     print(f"{time_end - time_start:.2f} seconds")
 text = res[0]["text"]
